@@ -1,0 +1,31 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+import 'package:get/get.dart';
+import 'package:vibe_clip/app/core/base/base_views.dart';
+import 'package:vibe_clip/app/core/model/page_background_.dart';
+import 'package:vibe_clip/gen/assets.gen.dart';
+
+import '../controllers/splash_controller.dart';
+
+class SplashView extends BaseViews<SplashController> {
+  SplashView({super.key})
+    : super(
+        bgImage: PageBackground(
+          imagePath: Assets.images.splashBg.path,
+          top: 0.0,
+          left: 0.0,
+          width: 375.w,
+          height: 812.h,
+        ),
+      );
+  @override
+  Widget? appBar(BuildContext context) {
+    return null;
+  }
+
+  @override
+  Widget body(BuildContext context) {
+    return Container(child: Text('splash'));
+  }
+}
