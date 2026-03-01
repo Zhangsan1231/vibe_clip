@@ -16,9 +16,15 @@ class SplashView extends BaseViews<SplashController> {
           top: 0.0,
           left: 0.0,
           width: 375.w,
-          height: 812.h,
+          height: 812.h + MediaQuery.of(Get.context!).padding.top,
+          fit: BoxFit.fitHeight, // 建議用 cover 全屏鋪滿
         ),
+        statusBarColor: Colors.transparent,
+
+        statusBarIconBrightness: Brightness.light, // 看圖片顏色決定
       );
+ 
+ 
   @override
   Widget? appBar(BuildContext context) {
     return null;
@@ -26,6 +32,6 @@ class SplashView extends BaseViews<SplashController> {
 
   @override
   Widget body(BuildContext context) {
-    return Container(child: Text('splash'));
+    return Spacer();
   }
 }

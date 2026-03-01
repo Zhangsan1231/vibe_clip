@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:ui';
 
+import 'package:authing_sdk/authing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -17,6 +18,8 @@ import 'package:http/http.dart' as http;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  Authing.init('69a43c41aa4721a490683a08', '69a43c42888e39471164351e');
+
 
   // 1. 初始化 MMKV
   final rootDir = await MMKV.initialize();
