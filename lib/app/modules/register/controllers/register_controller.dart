@@ -1,7 +1,9 @@
 import 'package:authing_sdk/client.dart';
+import 'package:authing_sdk/result.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vibe_clip/app/core/base/base_controller.dart';
+import 'package:vibe_clip/app/core/utils/toast_util.dart';
 
 class RegisterController extends BaseController {
   final accountController = TextEditingController();
@@ -22,11 +24,22 @@ class RegisterController extends BaseController {
 
 
 //发送短信验证码
-Future<void> sendSmsCode() async{
+Future<AuthResult> sendSmsCode() async{
 
   print('phoneNumber = $phoneNumber');
   final result =await AuthClient.sendSms(phoneNumber);
   logger.d('result.code ${result.code}');
+ return result;
+  }
+
+  //使用手机号注册
+  Future<AuthResult> RegisterByPhoneCode() async {
+    final result = await AuthClient.registerByPhoneCode(phoneNumber, code, password);
+    logger.d('result.code ${result.code}');
+        logger.d('result.code ${result.message}');
+        return result;
+
+
   }
 
   //TODO: Implement RegisterController

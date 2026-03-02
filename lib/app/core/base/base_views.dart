@@ -40,63 +40,71 @@ abstract class BaseViews<Controller extends BaseController>
   });
   Widget body(BuildContext context);
   Widget? appBar(BuildContext context);
-
- @override
-Widget build(BuildContext context) {
-  // 保持你的状态栏设置
-  SystemChrome.setSystemUIOverlayStyle(
-    statusBarStyle ??
-        SystemUiOverlayStyle(
-          statusBarColor: statusBarColor,
-          statusBarIconBrightness: statusBarIconBrightness,
-          statusBarBrightness: statusBarIconBrightness == Brightness.dark
-              ? Brightness.light
-              : Brightness.dark,
-        ),
-  );
-
-  return Scaffold(
-    resizeToAvoidBottomInset: true,     // ← 关键！键盘弹出时页面自动被顶上去
-    backgroundColor: bgColor,
-    body: Stack(
-      clipBehavior: Clip.none,
-      children: [
-        // 背景图保持不变
-        if (bgImage != null)
-          Positioned(
-            top: bgImage!.top - MediaQuery.of(context).padding.top,
-            left: bgImage!.left,
-            child: SizedBox(
-              width: bgImage!.width ?? Get.width,
-              height: bgImage!.height ?? Get.height,
-              child: Image.asset(
-                bgImage!.imagePath,
-                fit: bgImage!.fit ?? BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return const Icon(
-                    Icons.broken_image,
-                    color: Colors.red,
-                    size: 50,
-                  );
-                },
+/// 【新增】底部导航栏（可选重写）
+  Widget? bottomNavigationBar(BuildContext context) => null;
+  @override
+  Widget build(BuildContext context) {
+    // TODO: implement build
+    SystemChrome.setSystemUIOverlayStyle(
+      statusBarStyle ??
+          SystemUiOverlayStyle(
+            statusBarColor: statusBarColor,
+            statusBarIconBrightness: statusBarIconBrightness,
+            statusBarBrightness: statusBarIconBrightness == Brightness.dark
+                ? Brightness.light
+                : Brightness.dark,
+          ),
+    );
+    return Material(
+      color: bgColor,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          // 在 BaseViews 的 build 方法裡，修改 Positioned 部分
+          if (bgImage != null)
+            Positioned(
+              top: bgImage!.top - MediaQuery.of(context).padding.top,
+              left: bgImage!.left,
+              child: SizedBox(
+                // 改用 SizedBox 更明確
+                width: bgImage!.width ?? Get.width,
+                height: bgImage!.height ?? Get.height,
+                child: Image.asset(
+                  bgImage!.imagePath,
+                  fit: bgImage!.fit ?? BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    return const Icon(
+                      Icons.broken_image,
+                      color: Colors.red,
+                      size: 50,
+                    );
+                  },
+                ),
               ),
             ),
-          ),
 
-        // SafeArea + Column 保持不变
-        SafeArea(
-          bottom: false,
-          child: Column(
-            children: [
-              appBar(context) ?? const SizedBox(),
-              Expanded(child: body(context)),
-            ],
+          SafeArea(
+            bottom: false, // 让 body 铺满到底，避免底部露出背景图；需避开安全区时在页面内用 padding
+            child: Column(
+              children: [
+                appBar(context) ?? const SizedBox(),
+                Expanded(child: body(context)),
+              ],
+            ),
           ),
-        ),
-      ],
-    ),
-  );
-}
+          // 【新增】底部导航栏 - 放在 Stack 最上层，透明时会盖在 body 上
+          if (bottomNavigationBar(context) != null)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: bottomNavigationBar(context)!,
+            ),
+        ],
+      ),
+    );
+  }
+
   /// 显示加载提示
   Widget _showLoading(String message) {
     return Center(

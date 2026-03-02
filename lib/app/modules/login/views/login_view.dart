@@ -5,6 +5,7 @@ import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 import 'package:vibe_clip/app/core/base/base_views.dart';
 import 'package:vibe_clip/app/core/model/page_background_.dart';
+import 'package:vibe_clip/app/core/utils/toast_util.dart';
 import 'package:vibe_clip/app/routes/app_pages.dart';
 import 'package:vibe_clip/gen/assets.gen.dart';
 
@@ -81,8 +82,9 @@ class LoginView extends BaseViews<LoginController> {
           Gap(20.h),
           // Email or Username 输入框
           TextField(
-            keyboardType: TextInputType.emailAddress, // 邮箱专用，更友好
-            textInputAction: TextInputAction.next, // 回车键变成“下一项”
+            controller: controller.accountController,
+            // keyboardType: TextInputType.emailAddress, // 邮箱专用，更友好
+            // textInputAction: TextInputAction.next, // 回车键变成“下一项”
             autocorrect: false,
             enableSuggestions: false,
             enableIMEPersonalizedLearning: false,
@@ -106,6 +108,7 @@ class LoginView extends BaseViews<LoginController> {
           ),
           Gap(20.h),
           TextField(
+            controller: controller.passwordController,
             decoration: InputDecoration(
               hintText: 'Enter password',
               border: OutlineInputBorder(
@@ -118,20 +121,29 @@ class LoginView extends BaseViews<LoginController> {
             onTap: () => Get.toNamed(Routes.FORGOT_PASSWORD),
             child: Align(
               alignment: Alignment.centerRight,
-              child:  Text(
-            'Forgot Password?',
-            style: TextStyle(
-              color: Color(0xff94A3B8),
-              fontSize: 14.sp,
-              fontWeight: FontWeight.w400,
+              child: Text(
+                'Forgot Password?',
+                style: TextStyle(
+                  color: Color(0xff94A3B8),
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
             ),
-          ),
-            ),
-
           ),
           Gap(40.h),
           InkWell(
-            onTap: () => print(''),
+            onTap: () async {
+              final reuslt = await controller.LoginByPhonePassword();
+              // logger.d('user ${reuslt.user?.token}');
+              if (reuslt.code == 200) {
+                ToastUtil.showInfo(context, '登录成功,即将跳转首页');
+                await Future.delayed(const Duration(seconds: 2));   // ← 延迟 2 秒
+                Get.offNamed(Routes.HOME);
+              } else {
+                ToastUtil.showInfo(context, reuslt.message);
+              }
+            },
             child: Container(
               alignment: Alignment.center,
               padding: EdgeInsets.symmetric(horizontal: 130.w, vertical: 14.h),
@@ -179,16 +191,4 @@ class LoginView extends BaseViews<LoginController> {
       ),
     );
   }
-}
-
-Widget text(
-  String label,
-  Color? color,
-  FontWeight? fontWeight,
-  double? fontSize,
-) {
-  return Text(
-    '$label',
-    style: TextStyle(fontSize: fontSize, fontWeight: fontWeight, color: color),
-  );
 }
